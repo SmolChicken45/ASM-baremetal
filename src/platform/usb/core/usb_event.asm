@@ -123,13 +123,39 @@ core_usb_handle_cmd_completion:
     ret
 
 .handle_configure_ep_success:
-    PRINT_INLINE "[USB Core] Endpoint 1 Configuré !"
+    PRINT_INLINE "[USB Core] Endpoints Configurés !"
     mov dword [r12 + usb_device_t.state], DEV_STATE_IDLE
 
-    ; Logique Souris Temporaire
+    xor rcx, rcx
+.probe_loop:
+    cmp rcx, MAX_IFACES_PER_DEVICE
+    jge .probe_done
+
+    mov rsi, qword [r12 + usb_device_t.interfaces + rcx * 8]
+    test rsi, rsi
+    jz .probe_next
+
+    mov rax, qword [rsi + usb_interface_t.ops]
+    test rax, rax
+    jz .probe_next
+
+    mov r8, qword [rax + usb_class_ops.probe]
+    test r8, r8
+    jz .probe_next
+
+    mov rdx, qword [rsi + usb_interface_t.endpoints + 0]
+    push rcx
     mov rdi, r12
-    call xhci_submit_mouse_read
+    call r8
+    pop rcx
+
+.probe_next:
+    inc rcx
+    jmp .probe_loop
+
+.probe_done:
     ret
+
 
 .handle_disable_slot_done:
     mov rdi, r12

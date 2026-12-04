@@ -23,23 +23,113 @@ extern doorbell_base                ; hcd/init.asm
 section .bss
 align 4
 mouse_data_buffer:      resb 8
+kbd_data_buffer:        resb 8
 
+section .rodata
+alignb 8
 hid_ops:
     istruc usb_class_ops
-        at usb_class_ops.match,     dq hid_match
-        at usb_class_ops.probe,     dq hid_probe
-        at usb_class_ops.on_transfer, dq hid_on_transfer
-        at usb_class_ops.on_error,  dq hid_on_error
-        at usb_class_ops.remove,    dq hid_remove
+        at usb_class_ops.match
+            dq hid_match
+        at usb_class_ops.probe
+            dq hid_probe
+        at usb_class_ops.on_transfer
+            dq hid_on_transfer
+        at usb_class_ops.on_error
+            dq hid_on_error
+        at usb_class_ops.remove
+            dq hid_remove
     iend
 
 
 section .text
 
 hid_match:
+    movzx eax, byte [rdi + usb_interface_t.class]
+    cmp al, USB_CLASS_HID
+    jne .no_match
+
+.ok:
+    mov eax, 1
     ret
 
-hid_probe:
+.no_match:
+    xor eax, eax
+    ret
+
+hid_probe: ; (dev, iface, ep) -> set up, arm endpoints
+    push rbx
+    push r12
+    push r13
+    push r14
+
+    PRINT_INLINE "[Debug] fonction probe appelé"
+
+    mov r12, rdi        ; dev
+    mov r13, rsi        ; iface
+    xor r14, r14        ; endpoint Interrupt IN trouvé
+
+
+
+    ; Parcourir iface.endpoints pour trouver le premier endpoint Interrupt IN
+    xor rbx, rbx
+.find_ep_loop:
+    cmp rbx, MAX_EPS_PER_IFACE
+    jge .check_ep
+
+    mov rax, qword [r13 + usb_interface_t.endpoints + rbx * 8]
+    test rax, rax
+    jz .next_ep
+
+    ; Vérifier direction IN
+    mov dl, byte [rax + usb_endpoint_t.attributes]
+    and dl, 0x03
+    cmp dl, 3
+    jne .next_ep
+
+    mov r14, rax
+    jmp .check_ep
+
+.next_ep:
+    inc rbx
+    jmp .find_ep_loop
+
+.check_ep:
+    test r14, r14
+    jz .done
+
+    ; Choisir un buffer temporaire selon le protocole
+    movzx eax, byte [r13 + usb_interface_t.protocol]
+    cmp al, HID_PROTOCOL_KEYBOARD
+    je .use_kbd_buf
+    lea rbx, [rel mouse_data_buffer]
+    jmp .arm_read
+
+.use_kbd_buf:
+    lea rbx, [rel kbd_data_buffer]
+
+.arm_read:
+    ; Enqueue Normal TRB sur r14.tr_mgr
+    lea rdi, [r14 + usb_endpoint_t.tr_mgr]
+    mov rax, rbx
+    VIRT_TO_PHYS rax
+    mov r8d, 8
+    mov r9d, (1 << 10) | (1 << 5)
+    call hcd_tr_enqueue
+
+    ; Sonner le doorbell avec le vrai DCI de l'endpoint IN trouvé
+    mov rdx, qword [rel doorbell_base]
+    movzx ecx, byte [r12 + usb_device_t.slot_id]
+    movzx eax, byte [r14 + usb_endpoint_t.dci]
+    mov dword [rdx + rcx * 4], eax
+
+    PRINT_INLINE "[USB HID] Endpoint Interrupt IN armé"
+
+.done:
+    pop r14
+    pop r13
+    pop r12
+    pop rbx
     ret
 
 hid_on_transfer:

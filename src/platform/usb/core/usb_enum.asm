@@ -21,6 +21,7 @@ extern hcd_tr_enqueue
 extern doorbell_base
 extern core_usb_alloc_endpoint
 extern core_usb_alloc_interface
+extern hid_ops
 
 
 section .text
@@ -297,25 +298,19 @@ core_usb_parse_config:
     jmp .next_desc
 
 .check_hid:
-    movzx r9, byte [rbx + rdx + USB_DESC_INTF_PROTOCOL_OFS]
+    ; R15 = usb_interface_t* courant
+    mov rdi, r15
+    LOG_HEX "VAleur du usb_interface_t* ", rdi
+    lea rax, [rel hid_ops]
+    call qword [rax + usb_class_ops.match]
+    test rax, rax
+    jz .next_desc
 
-    cmp r9b, HID_PROTOCOL_MOUSE
-    je .is_mouse
-
-    cmp r9b, HID_PROTOCOL_KEYBOARD
-    je .is_keyboard
-
+    lea rax, [rel hid_ops]
+    mov qword [r15 + usb_interface_t.ops], rax
+    PRINT_INLINE "[USB Router] Driver HID attaché à l'interface"
     jmp .next_desc
 
-.is_mouse:
-    PRINT_INLINE "[USB Router] Souris HID détectée !"
-    ; TODO: Assigner le pilote souris dans la structure device
-    jmp .next_desc
-
-.is_keyboard:
-    PRINT_INLINE "[USB Router] Clavier HID détecté !"
-    ; TODO: Assigner le pilote de clavier dans la structure device
-    jmp .next_desc
 
 .found_endpoint:
     test r15, r15
@@ -355,6 +350,24 @@ core_usb_parse_config:
     ; r8 = usb_endpoint_t*
     ; r9 = DCI
     ; RBX + RDX
+
+    mov byte [r8 + usb_endpoint_t.is_allocated], 1
+    mov byte [r8 + usb_endpoint_t.dci], r9b
+
+    mov cl, byte [rbx + rdx + USB_DESC_EP_ADDR_OFS]
+    mov byte [r8 + usb_endpoint_t.address], cl
+
+    mov cl, byte [rbx + rdx + USB_DESC_EP_ATTR_OFS]
+    mov byte [r8 + usb_endpoint_t.attributes], cl
+
+    mov cx, word [rbx + rdx + USB_DESC_EP_MAXPKT_OFS]
+    mov word [r8 + usb_endpoint_t.max_packet], cx
+
+    mov cl, byte [rbx +rdx + USB_DESC_EP_INTERVAL_OFS]
+    mov byte [r8 + usb_endpoint_t.interval], cl
+
+    mov qword [r8 + usb_endpoint_t.parent_device], r12
+    mov qword [r8 + usb_endpoint_t.interface], r15
 
     ; Allumer le bit correspondant au DCI dans l'Input Control COntext (Add Flags
     mov r10, qword [r12 + usb_device_t.input_ctx_virt]
