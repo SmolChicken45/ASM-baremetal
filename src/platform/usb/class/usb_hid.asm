@@ -8,6 +8,8 @@ DEFAULT REL
 ; =============================================================
 ; EXPORTATIONS
 ; =============================================================
+global hid_ops
+
 global xhci_submit_mouse_read
 global mouse_data_buffer
 
@@ -22,7 +24,32 @@ section .bss
 align 4
 mouse_data_buffer:      resb 8
 
+hid_ops:
+    istruc usb_class_ops
+        at usb_class_ops.match,     dq hid_match
+        at usb_class_ops.probe,     dq hid_probe
+        at usb_class_ops.on_transfer, dq hid_on_transfer
+        at usb_class_ops.on_error,  dq hid_on_error
+        at usb_class_ops.remove,    dq hid_remove
+    iend
+
+
 section .text
+
+hid_match:
+    ret
+
+hid_probe:
+    ret
+
+hid_on_transfer:
+    ret
+
+hid_on_error:
+    ret
+
+hid_remove:
+    ret
 
 ; =============================================================
 ; xhci_submit_mouse_read

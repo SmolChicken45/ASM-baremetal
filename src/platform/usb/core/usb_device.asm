@@ -12,9 +12,14 @@ global core_usb_setup_device_context
 global core_usb_dcbaa
 
 
+extern hid_ops
+extern msd_ops
+
+
 section .bss
 align 64
 core_usb_dcbaa:             resq 256    ; Tableau DCBAA
+class_drivers:              dq hid_ops, msd_ops, 0
 
 section .text
 
@@ -23,7 +28,12 @@ section .text
 ; et configure le Transfer Ring de l'Endpoint 0
 ; ===========================================================================
 core_usb_setup_device_context:
+    push r11
     mov r11, rdi
+
+    LOG_HEX "[Debug] setup : dev = ", rdi
+    mov rax, [rdi + usb_device_t.endpoints + 1 * 8]
+    LOG_HEX "[Debug] setup : ep0 = ", rax
 
     ; Nettoyer la page de L'Input Context
     mov rdi, [r11 + usb_device_t.input_ctx_virt]
@@ -103,4 +113,5 @@ core_usb_setup_device_context:
     mov dword [r9 + CTX_EP0_TRDP_HI], eax
 
     PRINT_INLINE "[USB Core] Context Input, Slot et EP0 configurés en RAM."
+    pop r11
     ret

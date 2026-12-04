@@ -30,6 +30,8 @@ extern hcd_cmd_configure_endpoint       ; hcd/cmd.asm
 extern core_usb_get_device_by_slot      ; core/usb_pool.asm
 extern core_usb_get_device_waiting_slot ; core/usb_pool.asm
 
+extern core_usb_free_device             ; core/usb_pool.asm
+
 
 ; TODO Temporaire à déplacer dans class/usb_hid.asm
 extern xhci_configure_ep1_in
@@ -51,14 +53,16 @@ section .text
 ; ================================================================
 core_usb_handle_cmd_completion:
 
-    call core_usb_get_device_waiting_slot
-    test rax, rax
-    jnz .got_device
 
     push rdi
     mov rdi, rsi
     call core_usb_get_device_by_slot
     pop rdi
+    test rax, rax
+    jnz .got_device
+
+
+    call core_usb_get_device_waiting_slot
     test rax, rax
     jnz .got_device
     ret
@@ -77,6 +81,8 @@ core_usb_handle_cmd_completion:
     cmp eax, DEV_STATE_WAIT_CONF_EP
     je .handle_configure_ep_success
 
+    cmp eax, DEV_STATE_WAIT_DISABLE
+    je .handle_disable_slot_done
     ret
 
 
@@ -123,6 +129,11 @@ core_usb_handle_cmd_completion:
     ; Logique Souris Temporaire
     mov rdi, r12
     call xhci_submit_mouse_read
+    ret
+
+.handle_disable_slot_done:
+    mov rdi, r12
+    call core_usb_free_device
     ret
 
 ; ================================================================

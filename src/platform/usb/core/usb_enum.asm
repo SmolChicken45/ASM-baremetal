@@ -20,6 +20,7 @@ global core_usb_parse_config
 extern hcd_tr_enqueue
 extern doorbell_base
 extern core_usb_alloc_endpoint
+extern core_usb_alloc_interface
 
 
 section .text
@@ -216,11 +217,20 @@ core_usb_parse_config:
     push r12
     push r13
     push r14
+    push r15
 
     mov r12, rdi
     lea rbx, [r12 + usb_device_t.config_desc]
     movzx r13, word [rbx + USB_DESC_CFG_TOTALLEN_OFS]   ; wTotalLength
+
+    ; COnfigure Endpoint: drop = 0, add = A0 only
+    mov r10, qword [r12 + usb_device_t.input_ctx_virt]
+    mov dword [r10 + 0x00], 0
+    mov dword [r10 + CTX_ADD_FLAGS], 1
+
+
     xor rdx, rdx
+    xor r15, r15
 
 .parse_loop:
     cmp rdx, r13
@@ -243,6 +253,30 @@ core_usb_parse_config:
     jmp .parse_loop
 
 .found_interface:
+    cmp byte [rbx + rdx + USB_DESC_INTF_ALT_OFS], 0
+    jne .skip_alt
+
+    mov rdi, r12
+    push rdx
+    call core_usb_alloc_interface
+    pop rdx
+    test rax, rax
+    jz .iface_alloc_fail
+    mov r15, rax
+
+    mov cl, [rbx + rdx + USB_DESC_INTF_NUM_OFS]
+    mov [r15 + usb_interface_t.number], cl
+    mov cl, [rbx + rdx + USB_DESC_INTF_ALT_OFS]
+    mov [r15 + usb_interface_t.alt_setting], cl
+    mov cl, [rbx + rdx + USB_DESC_INTF_NUMEP_OFS]
+    mov [r15 + usb_interface_t.num_endpoints], cl
+    mov cl, [rbx + rdx + USB_DESC_INTF_CLASS_OFS]
+    mov [r15 + usb_interface_t.class], cl
+    mov cl, [rbx + rdx + USB_DESC_INTF_SUBCLASS_OFS]
+    mov [r15 + usb_interface_t.subclass], cl
+    mov cl, [rbx + rdx + USB_DESC_INTF_PROTOCOL_OFS]
+    mov [r15 + usb_interface_t.protocol], cl
+
     movzx r8, byte [rbx + rdx + USB_DESC_INTF_CLASS_OFS]
 
     cmp r8b, USB_CLASS_HID
@@ -251,6 +285,15 @@ core_usb_parse_config:
     ; cmp r8b, USB_CLASS_MASS_STORAGE
     ; je .check_msd
 
+    jmp .next_desc
+
+.skip_alt:
+    xor r15d, r15d
+    jmp .next_desc
+
+.iface_alloc_fail:
+    PRINT_INLINE "[USB Core] ERREUR : Impossible d'allouer l'interface"
+    xor r15d, r15d
     jmp .next_desc
 
 .check_hid:
@@ -275,6 +318,8 @@ core_usb_parse_config:
     jmp .next_desc
 
 .found_endpoint:
+    test r15, r15
+    jz .next_desc
     PRINT_INLINE "[USB Core] Endpoint Descriptor trouvé !"
 
     ; Lire l'adresse (ex : 0x81 = IN, EP 1)
@@ -298,6 +343,7 @@ core_usb_parse_config:
     mov rsi, r9
     push rdx
     push r9
+    mov rdx, r15
     call core_usb_alloc_endpoint
     pop r9
     pop rdx
@@ -317,7 +363,7 @@ core_usb_parse_config:
     mov eax, 1
     shl eax, cl
     or eax, 1 ; SLot Context à 1
-    mov dword [r10 + CTX_ADD_FLAGS], eax
+    or dword [r10 + CTX_ADD_FLAGS], eax
     mov dword [r10 + 0x00], 0
 
     ; Mettre à jour "Context Entries" dans le Slot COntext (Offset 0x20)
@@ -405,9 +451,62 @@ core_usb_parse_config:
 
 .invalid_desc:
     PRINT_INLINE "[USB Core] Obtenu un Descriptor de longueur 0"
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbx
     ret
 .end_parsing:
     PRINT_INLINE "[USB Core] Fin de l'analyse de la configuration."
+
+    mov rdi, r12
+    call core_usb_debug_dump_interfaces
+
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbx
+    ret
+
+
+; RDI = usb_device_t*
+core_usb_debug_dump_interfaces:
+    push rbx
+    push r12
+    push r13
+    push r14
+    mov r12, rdi
+    xor ebx, ebx
+.iface:
+    cmp ebx, MAX_IFACES_PER_DEVICE
+    jae .done
+    mov r13, [r12 + usb_device_t.interfaces + rbx*8]
+    test r13, r13
+    jz .next_iface
+    movzx eax, byte [r13 + usb_interface_t.number]
+    LOG_HEX "  iface number: ", rax
+    movzx eax, byte [r13 + usb_interface_t.class]
+    LOG_HEX "  class: ", rax
+    movzx eax, byte [r13 + usb_interface_t.protocol]
+    LOG_HEX "  protocol: ", rax
+    xor r14d, r14d
+.ep:
+    cmp r14d, MAX_EPS_PER_IFACE
+    jae .next_iface
+    mov rax, [r13 + usb_interface_t.endpoints + r14*8]
+    test rax, rax
+    jz .next_ep
+    movzx eax, byte [rax + usb_endpoint_t.dci]
+    LOG_HEX "    ep DCI: ", rax
+.next_ep:
+    inc r14d
+    jmp .ep
+.next_iface:
+    inc ebx
+    jmp .iface
+.done:
     pop r14
     pop r13
     pop r12

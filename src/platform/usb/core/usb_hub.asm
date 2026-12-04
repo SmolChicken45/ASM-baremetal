@@ -31,6 +31,9 @@ section .text
 core_usb_handle_port_change:
     push rbx
     push r12
+    push r13
+
+    mov r13, rdi
 
     mov rax, rdi
 
@@ -81,8 +84,7 @@ core_usb_handle_port_change:
     or ecx, (XHCI_PORTSC_CSC | XHCI_PORTSC_PLC | XHCI_PORTSC_PRC)
     mov dword [rbx], ecx
 
-    mov eax, edi
-    mov byte [r12 + usb_device_t.port_id], al
+    mov byte [r12 + usb_device_t.port_id], r13b
 
     ; Lecture de la vitesse du périphérique
     mov eax, dword [rbx]
@@ -95,9 +97,13 @@ core_usb_handle_port_change:
     ; Allouer le EP0
     mov rdi, r12
     mov rsi, 1
+    xor rdx, rdx
     call core_usb_alloc_endpoint
     test rax, rax
     jz .erreur_memoire
+
+    LOG_HEX "[Debug] plug : dev = ", r12
+    LOG_HEX "[Debug] plug : ep0 = ", rax
 
     ; Demander un Slot ID pour le nouveau périphérique
     mov dword [r12 + usb_device_t.state], DEV_STATE_WAIT_SLOT
@@ -120,10 +126,8 @@ core_usb_handle_port_change:
     PRINT_INLINE "[USB Hub] Demande de désactiver Slot du device..."
     call hcd_cmd_disable_slot
 
-    ; Libérer la mémoire
-    mov rdi, r12
-    call core_usb_free_device
-    PRINT_INLINE "[USB Hub] Appareil supprimé du système de mémoire."
+    mov dword [r12 + usb_device_t.state], DEV_STATE_WAIT_DISABLE
+
 .ack_disconnect:
     ; Acquitter seulement CSC
     mov ecx, dword [rbx]
@@ -144,6 +148,7 @@ core_usb_handle_port_change:
     PRINT_INLINE "[USB Hub] ERREUR FATALE : Allocation mémoire USB impossible !"
 
 .done:
+    pop r13
     pop r12
     pop rbx
     ret

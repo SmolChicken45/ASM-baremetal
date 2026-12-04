@@ -123,7 +123,7 @@
 ; Offsets du Descripteur d'Interface
 %define USB_DESC_INTF_NUM_OFS       2
 %define USB_DESC_INTF_ALT_OFS       3
-%define USB_DESC_INTF_ENDPOINTS_OFS 4
+%define USB_DESC_INTF_NUMEP_OFS 4
 %define USB_DESC_INTF_CLASS_OFS     5
 %define USB_DESC_INTF_SUBCLASS_OFS  6
 %define USB_DESC_INTF_PROTOCOL_OFS  7
