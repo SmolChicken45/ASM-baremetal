@@ -19,6 +19,7 @@ global mouse_data_buffer
 ; =============================================================
 extern hcd_tr_enqueue               ; hcd/ring.asm
 extern doorbell_base                ; hcd/init.asm
+extern usb_hid_feed_keyboard
 
 section .bss
 align 4
@@ -132,7 +133,69 @@ hid_probe: ; (dev, iface, ep) -> set up, arm endpoints
     pop rbx
     ret
 
-hid_on_transfer:
+hid_on_transfer: ; (dev, ep, buf, len) -> a report arrived
+    push rbx
+    push r12
+    push r13
+    push r14
+
+    mov r12, rdi
+    mov r13, rsi
+    mov r14, qword [r13 + usb_endpoint_t.interface]
+
+    test r13, r13
+    jz .done
+    test r14, r14
+    jz .rearm
+
+    movzx eax, byte [r14 + usb_interface_t.protocol]
+    cmp al, HID_PROTOCOL_KEYBOARD
+    je .is_keyboard
+    cmp al, HID_PROTOCOL_MOUSE
+    je .is_mouse
+    jmp .rearm
+
+.is_keyboard:
+    lea rbx, [rel kbd_data_buffer]
+    ; Décoder ici les 8 octets du rapport clavier
+    movzx eax, byte [rbx + 0]
+    LOG_HEX "KBD Modifiers : ", rax
+    movzx eax, byte [rbx + 2]
+    LOG_HEX "KBD Key1      : ", rax
+    mov rsi, rbx
+    call usb_hid_feed_keyboard
+    jmp .rearm
+
+.is_mouse:
+    lea rbx, [rel mouse_data_buffer]
+    ; Décoder ici le rapport souris
+    movzx eax, byte [rbx + 0]
+    LOG_HEX "Mouse Buttons : ", rax
+    movzx rax, byte [rbx + 1]
+    LOG_HEX "Mouse dX      : ", rax
+    movzx rax, byte [rbx + 2]
+    LOG_HEX "Mouse dY      : ", rax
+
+.rearm:
+    ; Rearmer un nouveau Normal TRB sur ep.tr_mgr
+    lea rdi, [r13 + usb_endpoint_t.tr_mgr]
+    mov rax, rbx
+    VIRT_TO_PHYS rax
+    mov r8d, 8
+    mov r9d, (1 << 10) | (1 << 5)
+    call hcd_tr_enqueue
+
+    ; Sonner le doorbell
+    mov rdx, qword [rel doorbell_base]
+    movzx ecx, byte [r12 + usb_device_t.slot_id]
+    movzx eax, byte [r13 + usb_endpoint_t.dci]
+    mov dword [rdx + rcx * 4], eax
+
+.done:
+    pop r14
+    pop r13
+    pop r12
+    pop rbx
     ret
 
 hid_on_error:

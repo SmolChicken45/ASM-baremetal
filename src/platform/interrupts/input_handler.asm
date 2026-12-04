@@ -6,6 +6,11 @@ global keyboard_handler
 global update_input
 global InputState
 
+global key_left, key_right, key_up, key_down
+global key_left_events, key_right_events, key_up_events, key_down_events
+global key_confirm, key_cancel, key_menu
+global key_confirm_events, key_cancel_events, key_menu_events
+
 section .data
 
 	; Mapping
@@ -34,39 +39,38 @@ section .data
 	key_right_events 	db 0
 	key_up_events 		db 0
 	key_down_events 	db 0
-	
+
 	key_confirm 	db 0
 	key_cancel		db 0
 	key_menu		db 0
-	
+
 	key_confirm_events	db 0
 	key_cancel_events	db 0
 	key_menu_events		db 0
-	
-InputState:			
+
+InputState:
 	; bitfield :
 	; bit 0 -> pressed
-	; bit 1 -> hold		
+	; bit 1 -> hold
 	; bit 2 -> released
 
 	; Action Buttons		; bitfield
-	confirm db 0			
-	cancel db 0				
-	menu db 0				
-	
+	confirm db 0
+	cancel db 0
+	menu db 0
+
 	; Direction				; bitfield
 	left_state db 0
 	right_state db 0
 	up_state db 0
 	down_state db 0
-	
-	
+
+
 	; Direction				; values
 	left_value db 0			; 0 -> 127
 	right_value db 0		; "		"
 	up_value db 0			; "		"
 	down_value db 0			; "		"
-	
 
 section .text
 
@@ -113,7 +117,7 @@ handle_btn:
 
 	cmp bl, [BTN_LEFT]
 	je .left
-	
+
 	cmp bl, [BTN_RIGHT]
 	je .right
 
@@ -125,45 +129,45 @@ handle_btn:
 
 	cmp bl, [BTN_CONFIRM]
 	je .confirm
-	
+
 	cmp bl, [BTN_CANCEL]
 	je .cancel
-	
+
 	cmp bl, [BTN_MENU]
 	je .menu
-	
+
 	ret
-	
+
 .left:
 	mov byte [key_left], dl
 	or byte [key_left_events], cl
 	ret
-	
+
 .right:
 	mov byte [key_right], dl
 	or byte [key_right_events], cl
 	ret
-	
+
 .up:
 	mov byte [key_up], dl
 	or byte [key_up_events], cl
 	ret
-	
+
 .down:
 	mov byte [key_down], dl
 	or byte [key_down_events], cl
 	ret
-	
+
 .confirm:
 	mov byte [key_confirm], dl
 	or byte [key_confirm_events], cl
 	ret
-	
+
 .cancel:
 	mov byte [key_cancel], dl
 	or byte [key_cancel_events], cl
 	ret
-	
+
 .menu:
 	mov byte [key_menu], dl
 	or byte [key_menu_events], cl

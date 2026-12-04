@@ -157,10 +157,16 @@ hcd_event_handler:
     ; RSI = Pointeur physique du TRB qui a déclenché l'event
     mov rdi, rcx
     mov rsi, qword [rbx + TRB_DWORD0]
-    mov edx, dword [rbx + 0x0C]
-    shr edx, 24         ; Slot ID
-    call core_usb_handle_transfer_completion
 
+    mov eax, dword [rbx + 0x0C]
+    mov edx, eax
+    shr edx, 24         ; Slot ID
+
+    shr eax, 16
+    and eax, 0x1F
+    mov rcx, rax        ; DCI
+
+    call core_usb_handle_transfer_completion
     jmp .process_next_event
 
 ; ----------------------------------------------------------------

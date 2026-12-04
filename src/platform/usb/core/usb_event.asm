@@ -168,25 +168,39 @@ core_usb_handle_cmd_completion:
 ;       RDI = Completion Code
 ;       RSI = Pointeur Physique du TRB
 ;       RDX = SLOT ID
+;       RCX = DCI
 ; ================================================================
 core_usb_handle_transfer_completion:
 
     push rdi
+    push rsi
+    push rcx
     mov rdi, rdx
     call core_usb_get_device_by_slot
-    test rax, rax
+    pop rcx
+    pop rsi
     pop rdi
+    test rax, rax
     jnz .got_device
     ret
 
 .got_device:
     mov r12, rax
 
-    ; Logique de Souris Temporaire
-    ; SI c'est un Short Packet c'est probablement la souris
-    cmp rdi, 0x0D
-    je .mouse_read_success
+    cmp rcx, 1
+    je .ep0_event
+    cmp rcx, 0
+    je .ep0_event
 
+    cmp rdi, 1
+    je .class_transfer_ok
+    cmp rdi, 0x0D
+    je .class_transfer_ok
+    PRINT_INLINE "[USB CORE] Transfer Non-géré est détecté sur un EP non-zéro"
+    ret
+
+
+.ep0_event:
     ; Vérifier si on attendait le Device Descriptor
     mov eax, dword [r12 + usb_device_t.state]
 
@@ -265,20 +279,37 @@ core_usb_handle_transfer_completion:
     call hcd_cmd_configure_endpoint
     ret
 
-; ================================================================
-; Logique Classe HID Souris (Temp)
-; ================================================================
-.mouse_read_success:
-    PRINT_INLINE "[USB HID] Mouvement de souris detecté"
+.class_transfer_ok:
+    ; Trouver usb_endpoint_t* pour le DCI dans RCX
+    cmp rcx, 32
+    jae .unhandled_xfer
 
-    lea rdi, [rel mouse_data_buffer]
-    movzx eax, byte [rdi + 0]
-    LOG_HEX "Boutons : ", rax
-    movzx eax, byte [rdi + 1]
-    LOG_HEX "Axe X : ", rax
-    movzx eax, byte [rdi + 2]
-    LOG_HEX "Axe Y : ", rax
+    mov rax, qword [r12 + usb_device_t.endpoints + rcx * 8]
+    test rax, rax
+    jz .unhandled_xfer
 
+    mov r8, qword [rax + usb_endpoint_t.interface]
+    test r8, r8
+    jz .unhandled_xfer
+
+    mov r9, qword [r8 + usb_interface_t.ops]
+    test r9, r9
+    jz .unhandled_xfer
+
+    mov r10, qword [r9 + usb_class_ops.on_transfer]
+    test r10, r10
+    jz .unhandled_xfer
+
+    ; Appel : on_transfer(RDI = dev, RSI = ep, RDX = buf, RCX = len)
     mov rdi, r12
-    call xhci_submit_mouse_read
+    mov rsi, rax
+    xor edx, edx
+    xor ecx, ecx
+    call r10
+    ret
+
+.unhandled_xfer:
+    ; R12 = usb_device_t*, RCX = dci, RDI = completion_code
+    LOG_HEX "[USB Core] Transfert non géré - DCI : ", rcx
+    LOG_HEX "[USB Core] Completion Code      : ", rdi
     ret
