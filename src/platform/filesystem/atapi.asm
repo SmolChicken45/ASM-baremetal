@@ -1,6 +1,8 @@
 [BITS 64]
 DEFAULT REL
 
+%include "platform/serial.inc"
+
 global detect_cdrom
 global read_cdrom_sector
 
@@ -242,8 +244,7 @@ read_cdrom_sector:
 
 .error:
 	xor rax, rax
-	hlt
-
+    PRINT_INLINE "[ATAPI] Timeout/error"
 .done:
 	pop rsi
 	pop rdi

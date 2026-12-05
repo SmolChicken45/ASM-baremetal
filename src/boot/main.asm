@@ -2,7 +2,7 @@
 DEFAULT REL
 
 extern set_present_background
-extern load_file
+extern iso_load_file
 
 extern system_ticks
 
@@ -40,24 +40,24 @@ _start:
 
 
     lea rdi, [rel border_filename]
-    call load_file
+    call iso_load_file
     mov rdi, rax
     ; call set_present_background
 
     lea rdi, [rel kris_walk_filename]
-    call load_file
+    call iso_load_file
     mov [player_data + 16], rax
 
 	lea rdi, [rel kris_bedroom_tile_filename]
-	call load_file
+	call iso_load_file
 	mov [tileset_ptr], rax
 
 	lea rdi, [rel kris_bedroom_id_filename]
-	call load_file
+	call iso_load_file
 	mov [current_map_ptr], rax
 
     lea rdi, [rel kris_bedroom_furniture_filename]
-    call load_file
+    call iso_load_file
     mov [layout_ptr], rax
 
     jmp game_loop

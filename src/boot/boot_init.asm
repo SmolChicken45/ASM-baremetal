@@ -19,6 +19,8 @@ extern hcd_start
 extern get_kernel_address_response
 extern hcd_pci_init
 extern xhci_bar0
+extern atapi_register
+extern iso_mount_any
 
 extern serial_write_byte
 
@@ -57,9 +59,13 @@ boot_init:
 
 
     ; Les Assets
-	call detect_cdrom
-    test rax, rax
-    jz .fail
+	call atapi_register
+	call iso_mount_any
+	test rax, rax
+	jnz .volume
+
+	PRINT_INLINE "No Volume"
+.volume:
 
     ; Les handlers d'interruption
     call init_idt
