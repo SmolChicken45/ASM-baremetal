@@ -3,8 +3,8 @@
 %ifndef SERIAL_INC
 %define SERIAL_INC
 
-extern serial_write_string
-extern serial_write_rax_hex
+extern log_write_string
+extern log_write_rax_hex
 
 %macro PRINT_SERIAL 2
     push rax
@@ -17,7 +17,7 @@ extern serial_write_rax_hex
 
     mov rax, %1
     mov rcx, %2
-    call serial_write_string
+    call log_write_string
 
     pop r11
     pop r10
@@ -32,7 +32,7 @@ extern serial_write_rax_hex
 %macro PRINT_SERIAL_HEX 1
     push rax
     mov rax, %1
-    call serial_write_rax_hex
+    call log_write_rax_hex
     pop rax
 %endmacro
 

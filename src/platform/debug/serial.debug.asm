@@ -152,6 +152,7 @@ serial_write_rax_hex:
     push rax
     push rcx
     push rdx
+    push rsi
     push rdi
     push r8
     push r9
@@ -185,6 +186,7 @@ serial_write_rax_hex:
     pop r9
     pop r8
     pop rdi
+    pop rsi
     pop rdx
     pop rcx
     pop rax
