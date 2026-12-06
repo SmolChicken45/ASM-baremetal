@@ -39,9 +39,9 @@ _start:
 
 
 
-    lea rdi, [rel border_filename]
-    call iso_load_file
-    mov rdi, rax
+    ; lea rdi, [rel border_filename]
+    ; call iso_load_file
+    ; mov rdi, rax
     ; call set_present_background
 
     lea rdi, [rel kris_walk_filename]

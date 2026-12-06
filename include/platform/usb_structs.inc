@@ -2,6 +2,10 @@
 %include "platform/xhci_ring_mgr.inc"
 %endif
 
+%ifndef BLOCKDEV_INC
+%include "platform/blockdev.inc"
+%endif
+
 %ifndef USB_STRUCTS_INC
 %define USB_STRUCTS_INC
 
@@ -76,5 +80,25 @@ struc usb_class_ops
     .remove             resq 1  ; (dev) -> unplugged
 endstruc
 
+
+struc msd_dev_t
+    .life               resd 1
+    .wait               resd 1  ; 0 idle, 1 waiting for events, 2 done
+    .pending            resd 1  ; completion event still expected
+    .result             resd 1  ; 0 ok, else xHCI completion code / 0xFF timeout
+    .tag                resd 1
+    .block_size         resd 1
+    .chunk_blocks      resd 1  ; blocks that fit in the bounce buffer
+    alignb 8
+    .dev                resq 1  ; usb_device_t*
+    .iface              resq 1  ; usb_interface_t*
+    .ep_in              resq 1  ; bulk IN usb_endpoint_t*
+    .ep_out             resq 1  ; bulk OUT usb_endpoint_t*
+    .dma                resq 1  ; virtual address of this device's DMA area
+    .num_blocks         resq 1
+    .cdb                resb 16
+    .bdev               resb blockdev_t_size
+    alignb 8
+endstruc
 
 %endif

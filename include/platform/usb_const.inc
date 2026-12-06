@@ -63,6 +63,14 @@
 %define HID_PROTOCOL_KEYBOARD       0x01
 %define HID_PROTOCOL_MOUSE          0x02
 
+; Sous-classes et Protocoles de la classe MSD
+%define MSD_PROTO_BOT               0x50
+%define MSD_SUBCLASS_SCSI           0x06
+%define MSD_SUBCLASS_MMC            0x02
+
+%define MSD_CBW_SIG                 0x43425355      ; 'USBC'
+%define MSD_CSW_SIG                 0x53425355      ; 'USBS'
+
 ; Configuration Values
 %define USB_CFG_VAL_DEFAULT         1
 
@@ -127,3 +135,22 @@
 %define USB_DESC_INTF_CLASS_OFS     5
 %define USB_DESC_INTF_SUBCLASS_OFS  6
 %define USB_DESC_INTF_PROTOCOL_OFS  7
+
+
+%define MSD_MAX_DEVS                4
+
+%define MSD_DMA_STRIDE              65536
+%define MSD_CBW_OFF                 0
+%define MSD_CSW_OFF                 64
+%define MSD_DATA_OFF                4096
+%define MSD_DATA_SIZE               65536
+
+%define MSD_LIFE_FREE               0
+%define MSD_LIFE_NEW                1   ; probed, waiting for msd_service
+%define MSD_LIFE_READY              2   ; blockdev registered
+%define MSD_LIFE_DEAD               3
+
+%define MSD_TIMEOUT_SPINS           20000000        ; event pumps before giving up
+%define MSD_TUR_RETRIES             50
+%define MSD_RETRY_DELAY             3000000
+

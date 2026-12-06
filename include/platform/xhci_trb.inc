@@ -17,6 +17,7 @@
 %define TRB_TYPE_PORT_STAT      34
 
 ; TRB Control Bits (DWORD 3)
+%define TRB_CTRL_ISP_BIT        (1 << 2)    ; Interrupt on Short Packet
 %define TRB_CTRL_IOC_BIT        (1 << 5)    ; Interrupt On Completion
 %define TRB_CTRL_IDT_BIT        (1 << 6)    ; Immediate Data
 %define TRB_CTRL_DIR_IN_BIT     (1 << 16)   ; Direction IN (Data Stage & Status)

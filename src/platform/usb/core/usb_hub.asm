@@ -8,7 +8,7 @@ DEFAULT REL
 ; EXPORTATIONS
 ; ================================================================
 global core_usb_handle_port_change
-
+global core_usb_scan_port
 
 ; ================================================================
 ; EXPORTATIONS
@@ -69,12 +69,21 @@ core_usb_handle_port_change:
     or ecx, XHCI_PORTSC_PR
     mov dword [rbx], ecx
 
+    mov r8d, 2000000
 .wait_reset:
     ; Attendre que le bit 21 (PRC) passe à 1
     pause
     mov ecx, dword [rbx]
     test ecx, XHCI_PORTSC_PRC
-    jz .wait_reset
+    jnz .reset_done
+    dec r8d
+    jnz .wait_reset
+    PRINT_INLINE "[USB Hub] PORT : timeout du reset"
+    mov rdi, r12
+    call core_usb_free_device
+    jmp .done
+
+.reset_done:
 
     PRINT_INLINE "[USB Hub] PORT : Reset termine, port actif et prêt !"
 
@@ -152,3 +161,27 @@ core_usb_handle_port_change:
     pop r12
     pop rbx
     ret
+
+
+core_usb_scan_port:
+    push rbx
+    push r12
+    push r13
+
+    mov r13, rdi
+    mov rax, rdi
+    mov rbx, qword [rel op_base]
+    add rbx, XHCI_PORTSC_BASE
+    dec rax
+    shl rax, 4
+    add rbx, rax
+
+    test dword [rbx], XHCI_PORTSC_CCS
+    jz core_usb_handle_port_change.clear_leftover_changes
+
+    mov rdi, r13
+    call core_usb_get_device_by_port
+    test rax, rax
+    jnz core_usb_handle_port_change.clear_leftover_changes
+
+    jmp core_usb_handle_port_change.device_plugged

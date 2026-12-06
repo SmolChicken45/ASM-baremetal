@@ -21,6 +21,9 @@ extern hcd_pci_init
 extern xhci_bar0
 extern atapi_register
 extern iso_mount_any
+extern system_ticks
+extern msd_service
+extern hcd_scan_ports
 
 extern serial_write_byte
 
@@ -58,14 +61,7 @@ boot_init:
 
 
 
-    ; Les Assets
-	call atapi_register
-	call iso_mount_any
-	test rax, rax
-	jnz .volume
 
-	PRINT_INLINE "No Volume"
-.volume:
 
     ; Les handlers d'interruption
     call init_idt
@@ -80,6 +76,32 @@ boot_init:
 
     call hcd_enable_msi
     call hcd_start
+
+    call hcd_scan_ports
+
+%define BOOT_USB_WAIT_TICKS 250
+
+    mov r12, [rel system_ticks]
+    add r12, BOOT_USB_WAIT_TICKS
+.wait_usb:
+    call msd_service
+    test eax, eax
+    jnz .mount
+    cmp [rel system_ticks], r12
+    jae .mount
+    hlt
+    jmp .wait_usb
+.mount:
+    call iso_mount_any
+
+    ; Les Assets
+    call atapi_register
+    call iso_mount_any
+    test rax, rax
+    jnz .volume
+
+    PRINT_INLINE "No Volume"
+.volume:
 
     ; Signature de SmolChicken45 pour montrer que le init a fonctionné
     mov al, 0x53

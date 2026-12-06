@@ -102,7 +102,7 @@ iso_mount:
     ret
 
 .read_failed:
-    PRINT_INLINE "[ISO] Read failed]"
+    PRINT_INLINE "[ISO] Read failed"
     jmp .fail_clear
 .bad_type:
     PRINT_INLINE "[ISO] type byte !- 1"

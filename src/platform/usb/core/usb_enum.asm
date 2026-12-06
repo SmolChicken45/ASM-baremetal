@@ -22,6 +22,7 @@ extern doorbell_base
 extern core_usb_alloc_endpoint
 extern core_usb_alloc_interface
 extern hid_ops
+extern msd_ops
 
 
 section .text
@@ -283,8 +284,8 @@ core_usb_parse_config:
     cmp r8b, USB_CLASS_HID
     je .check_hid
 
-    ; cmp r8b, USB_CLASS_MASS_STORAGE
-    ; je .check_msd
+    cmp r8b, USB_CLASS_MASS_STORAGE
+    je .check_msd
 
     jmp .next_desc
 
@@ -311,6 +312,16 @@ core_usb_parse_config:
     PRINT_INLINE "[USB Router] Driver HID attaché à l'interface"
     jmp .next_desc
 
+.check_msd:
+    mov rdi, r15
+    lea rax, [rel msd_ops]
+    call qword [rax + usb_class_ops.match]
+    test rax, rax
+    jz .next_desc
+    lea rax, [rel msd_ops]
+    mov qword [r15 + usb_interface_t.ops], rax
+    PRINT_INLINE "[USB Router] Driver MSD attaché à l'interface"
+    jmp .next_desc
 
 .found_endpoint:
     test r15, r15

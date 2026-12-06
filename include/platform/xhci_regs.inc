@@ -5,8 +5,12 @@
 ; Registres Capability (depuis BAR0)
 %define XHCI_CAPLENGTH      0x00    ; Capability Register Length
 %define XHCI_HCSPARAMS1     0x04    ; Structural Parameters 1
+%define XHCI_HCCPARAMS1     0x10
 %define XHCI_DBOFF          0x14    ; Doorbell Offset
 %define XHCI_RTSOFF         0x18    ; Runtime Register Space Offset
+
+; HCCPARAMS1
+%define XHCI_HCC_PPC        (1 << 3)    ; POrt Power COntrol
 
 ; Registres Opérationnels (depuis Operational Base)
 %define XHCI_USBCMD         0x00    ; USB Command Register
@@ -34,10 +38,15 @@
 
 ; Port Status and Control (PORTSC)
 %define XHCI_PORTSC_CCS (1 << 0)    ; Current Connect Status
+%define XHCI_PORTSC_PED (1 << 1)    ; Port Enabled
 %define XHCI_PORTSC_PR  (1 << 4)    ; Port Reset
+%define XHCI_PORTSC_PP  (1 << 9)    ; Port Power
 %define XHCI_PORTSC_CSC (1 << 17)   ; Connect Status Change
 %define XHCI_PORTSC_PLC (1 << 19)   ; Port Link State Change
 %define XHCI_PORTSC_PRC (1 << 21)   ; Port Reset Change
+
+%define XHCI_PORTSC_CHANGE  0x00FE0000  ; bits 17-23 write-1-to-clear
+%define XHCI_PORTSC_PRESERVE    0xFF01FFFD      ; ~(PED | CHANGE)
 
 %define XHCI_PORTSC_SPEED_SHIFT 10
 

@@ -11,6 +11,7 @@ DEFAULT REL
 ; Méthodes publiques
 global hcd_init
 global hcd_start
+global hcd_scan_ports
 
 ; Variables publiques
 global op_base
@@ -26,11 +27,16 @@ global cmd_ring_mgr
 extern hcd_tr_init
 extern hcd_er_init
 extern core_usb_dcbaa
+extern core_usb_scan_port
+extern core_usb_get_device_by_port
+extern system_ticks
 
 ; ----------------------------------------------------
 ; DONNÉES GLOBALES
 ; ----------------------------------------------------
 section .bss
+max_ports:         resd 1
+port_ppc:          resd 1
 
 alignb 8
 ; Bases MMIO
@@ -107,6 +113,13 @@ hcd_init:
     call reset_controller
     test rax, rax
     jz .init_done
+
+    mov eax, dword [r12 + XHCI_HCSPARAMS1]
+    shr eax, 24         ; Max POrts
+    mov dword [rel max_ports], eax
+    mov eax, dword [r12 + XHCI_HCCPARAMS1]  ; offset 0x10
+    and eax, (1 << 3)       ; PPC
+    mov dword [rel port_ppc], eax
 
     ; Configuration Globale
     ; Configurer MaxSlots
@@ -258,4 +271,108 @@ setup_event_ring:
     mov dword [r8 + XHCI_IMAN], eax
 
     mov dword [r8 + XHCI_IMOD], 4000         ; IMOD (~1ms)
+    ret
+
+; ===================================================================
+; hcd_scan_ports
+; Role : find ports with a device already attached and feed them to the core
+;       connect path, Call after hcd_start, with interrupts enabled.
+; ===================================================================
+hcd_scan_ports:
+    PRINT_INLINE "[XHCI] Reset des ports qui sont déjà branchés"
+    push rbx
+    push r12
+    push r13
+
+    mov r12, qword [rel op_base]
+    mov r13d, dword [rel max_ports]
+    test r13d, r13d
+    jz .done
+
+    ; --- power up ports if the controller has per-port power control ---
+    cmp dword [rel port_ppc], 0
+    je .scan
+    xor ebx, ebx
+.power_loop:
+    mov rax, rbx
+    shl rax, 4
+    lea rdx, [r12 + rax + XHCI_PORTSC_BASE]
+    mov eax, dword [rdx]
+    test eax, XHCI_PORTSC_PP
+    jnz .powered
+    and eax, XHCI_PORTSC_PRESERVE
+    or eax, XHCI_PORTSC_PP
+    mov dword [rdx], eax
+.powered:
+    inc ebx
+    cmp ebx, r13d
+    jb .power_loop
+    mov edi, 7          ; 100 ms ~
+    call hcd_wait_ticks
+
+    ; --- look for connected ports ---
+.scan:
+    xor ebx, ebx
+.scan_loop:
+    mov rax, rbx
+    shl eax, 4
+    lea rdx, [r12+ rax + XHCI_PORTSC_BASE]
+    mov eax, dword [rdx]
+    test eax, 7         ; 100 ms ~
+    jz .next
+
+    lea edi, [rbx + 1]      ; xHCI port ids start at 1
+    pushfq
+    cli
+    call core_usb_scan_port
+    popfq
+    lea edi, [rbx + 1]
+    call hcd_wait_port_addressed
+
+.next:
+    inc ebx
+    cmp ebx, r13d
+    jb .scan_loop
+
+.done:
+    pop r13
+    pop r12
+    pop rbx
+    ret
+
+    ; edi = number of systemticks to wait
+hcd_wait_ticks:
+    mov eax, edi
+    add rax, qword [rel system_ticks]
+    mov rcx, rax
+.w:
+    hlt
+    cmp qword [rel system_ticks], rcx
+    jb .w
+    ret
+
+%define ENUM_TIMEOUT_TICKS 100
+hcd_wait_port_addressed:
+    push rbx
+    push r12
+    mov r12d, edi
+    mov rbx, qword [rel system_ticks]
+    add rbx, ENUM_TIMEOUT_TICKS
+.poll:
+    mov edi, r12d
+    call core_usb_get_device_by_port
+    test rax, rax
+    jz .out     ; skipped or failed nothing to wait for
+    mov ecx, dword [rax + usb_device_t.state]
+    cmp ecx, DEV_STATE_WAIT_SLOT
+    je .again
+    cmp ecx, DEV_STATE_WAIT_ADDR
+    jne .out        ; slot assigned and address done
+.again:
+    hlt
+    cmp qword [rel system_ticks], rbx
+    jb .poll
+.out:
+    pop r12
+    pop rbx
     ret

@@ -7,6 +7,8 @@ extern render_frame
 extern present_frame
 
 extern system_ticks
+extern msd_service
+
 
 section .text
 global game_loop
@@ -14,6 +16,8 @@ global game_loop
 game_loop:
 .loop_start:
     mov r15, [system_ticks]
+
+    call msd_service
 
     call update_input
     call update_player_logic

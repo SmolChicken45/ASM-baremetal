@@ -16,10 +16,13 @@ extern hid_ops
 extern msd_ops
 
 
+section .rodata
+align 8
+class_drivers:              dq hid_ops, msd_ops, 0
+
 section .bss
 align 64
 core_usb_dcbaa:             resq 256    ; Tableau DCBAA
-class_drivers:              dq hid_ops, msd_ops, 0
 
 section .text
 
