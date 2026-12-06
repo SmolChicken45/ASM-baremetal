@@ -34,9 +34,7 @@ core_usb_setup_device_context:
     push r11
     mov r11, rdi
 
-    LOG_HEX "[Debug] setup : dev = ", rdi
     mov rax, [rdi + usb_device_t.endpoints + 1 * 8]
-    LOG_HEX "[Debug] setup : ep0 = ", rax
 
     ; Nettoyer la page de L'Input Context
     mov rdi, [r11 + usb_device_t.input_ctx_virt]
@@ -80,7 +78,7 @@ core_usb_setup_device_context:
     ; Souvent les vieux périphériques FS disent 8 par défaut
     ; SI HS c'est 64
 
-    mov ecx, dword [r11 + usb_device_t.speed]
+    movzx ecx, byte [r11 + usb_device_t.speed]
     cmp ecx, XHCI_SPEED_HIGH
     je .set_hs_packet
 
@@ -99,6 +97,7 @@ core_usb_setup_device_context:
     mov edx, USB_EP0_MAX_SS
 
 .write_ep0:
+    LOG_HEX "Valeur de la speed: ", rax
     ; Construire le DWORD : Error Count (bit 1-2) = 3, EP Type (bit 3-5) = 4, MAx Packet Size (16-31)
     mov eax, (EP_ERR_COUNT_3 << EP_ERR_COUNT_SHIFT) | (EP_TYPE_CONTROL << EP_TYPE_SHIFT)
     shl edx, 16
@@ -114,6 +113,21 @@ core_usb_setup_device_context:
     mov dword [r9 + CTX_EP0_TRDP_LO], eax
     shr rax, 32
     mov dword [r9 + CTX_EP0_TRDP_HI], eax
+
+    mov dword [r9 + 0x50], 8
+
+    mov eax, dword [r9 + 0x04]
+    LOG_HEX "[CTX] add flags: ", rax
+    mov eax, dword [r9 + CTX_SLOT]
+    LOG_HEX "[CTX] slot d0: ", rax
+    mov eax, dword [r9 + CTX_SLOT_DWORD1]
+    LOG_HEX "[CTX] slot d1: ", rax
+    mov eax, dword [r9 + CTX_EP0_DWORD1]
+    LOG_HEX "[CTX] ep0 d1: ", rax
+    mov eax, dword [r9 + CTX_EP0_TRDP_LO]
+    LOG_HEX "[CTX] ep0 trdp: ", rax
+    mov eax, dword [r9 + 0x50]
+    LOG_HEX "[CTX] ep0 avg trb: ", rax
 
     PRINT_INLINE "[USB Core] Context Input, Slot et EP0 configurés en RAM."
     pop r11

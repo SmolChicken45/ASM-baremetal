@@ -57,11 +57,7 @@ boot_init:
     call compute_memory_offset
     ; Vidéo/Audio 
     call init_video
-    call init_audio_system
-
-
-
-
+    ; call init_audio_system
 
     ; Les handlers d'interruption
     call init_idt
@@ -95,13 +91,13 @@ boot_init:
     call iso_mount_any
 
     ; Les Assets
-    call atapi_register
-    call iso_mount_any
-    test rax, rax
-    jnz .volume
+    ; call atapi_register
+    ; call iso_mount_any
+    ; test rax, rax
+    ; jnz .volume
 
-    PRINT_INLINE "No Volume"
-.volume:
+    ; PRINT_INLINE "No Volume"
+; .volume:
 
     ; Signature de SmolChicken45 pour montrer que le init a fonctionné
     mov al, 0x53

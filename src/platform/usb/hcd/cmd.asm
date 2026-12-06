@@ -20,6 +20,7 @@ global hcd_cmd_configure_endpoint
 extern doorbell_base   ; Pointeur pour avertir une commande
 extern cmd_ring_mgr
 extern hcd_tr_enqueue
+extern op_base
 
 
 
@@ -43,6 +44,10 @@ hcd_cmd_enable_slot:
     ; Mettre à jour l'état et sonner la Doorbell 0
     mov rdx, qword [rel doorbell_base]
     mov dword [rdx + 0x00], 0
+
+    mov rdx, qword [rel op_base]
+
+    mov eax, dword [rdx + XHCI_USBSTS]
 
     pop rdi
     ret

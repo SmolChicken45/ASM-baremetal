@@ -87,6 +87,15 @@ core_usb_handle_port_change:
 
     PRINT_INLINE "[USB Hub] PORT : Reset termine, port actif et prêt !"
 
+  ; Lecture de la vitesse du périphérique
+    mov eax, dword [rbx]
+    shr eax, XHCI_PORTSC_SPEED_SHIFT     ; Amener le bit 10 à la pos 0
+    and eax, XHCI_PORTSC_SPEED_MASK   ; Masquer pour garder 4 bits
+
+    mov byte [r12 + usb_device_t.speed], al
+    LOG_HEX "[USB Hub] Vitesse du port (1=FS, 2=LS, 3=HS, 4=SS) : ", rax
+
+
     ; Acquitter le Port Reset Change (PRC)
     mov ecx, dword [rbx]
     and ecx, XHCI_PORTSC_MASK
@@ -95,13 +104,6 @@ core_usb_handle_port_change:
 
     mov byte [r12 + usb_device_t.port_id], r13b
 
-    ; Lecture de la vitesse du périphérique
-    mov eax, dword [rbx]
-    shr eax, XHCI_PORTSC_SPEED_SHIFT     ; Amener le bit 10 à la pos 0
-    and eax, XHCI_PORTSC_SPEED_MASK   ; Masquer pour garder 4 bits
-
-    mov byte [r12 + usb_device_t.speed], al
-    LOG_HEX "[USB Hub] Vitesse du port (1=FS, 2=LS, 3=HS, 4=SS) : ", rax
 
     ; Allouer le EP0
     mov rdi, r12
@@ -110,9 +112,6 @@ core_usb_handle_port_change:
     call core_usb_alloc_endpoint
     test rax, rax
     jz .erreur_memoire
-
-    LOG_HEX "[Debug] plug : dev = ", r12
-    LOG_HEX "[Debug] plug : ep0 = ", rax
 
     ; Demander un Slot ID pour le nouveau périphérique
     mov dword [r12 + usb_device_t.state], DEV_STATE_WAIT_SLOT

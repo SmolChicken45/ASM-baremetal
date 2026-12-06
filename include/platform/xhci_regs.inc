@@ -51,7 +51,7 @@
 %define XHCI_PORTSC_SPEED_SHIFT 10
 
 %define XHCI_PORTSC_SPEED_MASK 0x0F ; Masque pour la vitesse
-%define XHCI_PORTSC_MASK 0xFF01FFFF ; Masque pour prserver l'état sans acquitter
+%define XHCI_PORTSC_MASK 0x4E00FFE9 ; Masque pour prserver l'état sans acquitter
 %define XHCI_PORTSC_CLEAR_ALL   0xFFFFFFEF  ; Masque pour tout acquitter et forcer PR à 0
 
 ; Bits pour Command Ring Control (CRCR)

@@ -127,13 +127,13 @@ pci_find_device:
     push r11
     push r12
 
-    mov r12d, 0 ; r12w = Bus (0 à 255)
+    xor r12d, r12d ; r12w = Bus (0 à 255)
 
 .bus_loop:
-    mov dl, 0   ; dl = Device (0 à 31)
+    xor edx, edx  ; dl = Device (0 à 31)
 
 .device_loop:
-    mov r8b, 0  ; r8b = Function (0)
+    xor r8d, r8d  ; r8b = Function (0)
                 ; (Note: étendre à 0..7 si multifonctions requis)
 
     ; Tester la présence du périphérique (Vendor ID != 0xFFFF)
@@ -261,7 +261,7 @@ get_xhci_device:
 
 .not_found:
     mov byte [xhci_found_flag], 0
-    PRINT_SERIAL msg_not_found, msg_not_found
+    PRINT_SERIAL msg_not_found, msg_not_found_len
     ret
 
 ; ==========================================
@@ -445,3 +445,4 @@ hcd_pci_init:
     mov r8b, byte [xhci_func]
     mov r9b, 0x04
     call pci_write_dword
+    ret

@@ -58,6 +58,11 @@ event_ring_mgr:           resb er_manager_t_size
 
 alignb 64
 erst:                   resb 64
+alignb 512
+scratchpad_array:       resq 34
+alignb 4096
+scratchpad:             resb 4096 * 34
+
 
 section .text
 ; =============================================================================
@@ -73,6 +78,9 @@ hcd_start:
     mov eax, dword [rdx + XHCI_USBCMD]
     or eax, (XHCI_CMD_RUN | XHCI_CMD_INTE)
     mov dword [rdx + XHCI_USBCMD], eax
+
+
+    mov eax, dword [rdx + XHCI_USBSTS]
     ret
 
 ; -----------------------------------------------------------------------------
@@ -127,10 +135,40 @@ hcd_init:
     and eax, 0xFF
     mov dword [rbx + XHCI_CONFIG], eax
 
+    lea rdi, [rel scratchpad]
+    xor eax, eax
+    mov rcx, ((4096 * 34) / 8)
+    cld
+    rep stosq
+
+    lea r8, [rel scratchpad]
+    lea rdi, [rel scratchpad_array]
+    xor rcx, rcx
+
+    VIRT_TO_PHYS r8
+
+.fill_phys_loop:
+    cmp rcx, 34
+    jae .done
+
+    mov [rdi + rcx * 8], r8
+
+    add r8, 4096
+    inc rcx
+    jmp .fill_phys_loop
+
+.done:
+
+   VIRT_TO_PHYS rdi
+   lea rax, [rel core_usb_dcbaa]
+   mov [rax], rdi
+
+
     ; Enregistrer le tableau DCBAA
     lea rax, [rel core_usb_dcbaa]
     VIRT_TO_PHYS rax
     mov qword [rbx + XHCI_DCBAAP], rax
+
 
     ; Readback
     mov eax, dword [rbx + XHCI_CONFIG]
@@ -255,9 +293,9 @@ setup_event_ring:
     lea r8, [r8 + XHCI_IR0_BASE]                 ; R8 = Base de l'Interrupter 0
 
     mov dword [r8 + XHCI_ERSTSZ], 1            ; ERSTSZ (1 segment)
-    mov qword [r8 + XHCI_ERSTBA], r11          ; ERSTBA (Base de l'ERST)
     mov r10, [rel event_ring_mgr + er_manager_t.dequeue_phys]
     mov qword [r8 + XHCI_ERDP], r10          ; ERDP (Dequeue Pointer)
+    mov qword [r8 + XHCI_ERSTBA], r11          ; ERSTBA (Base de l'ERST)
 
     ; Readback
     mov rax, qword [r8 + XHCI_ERDP]
