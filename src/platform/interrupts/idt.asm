@@ -3,6 +3,8 @@ DEFAULT REL
 
 extern keyboard_handler
 extern timer_handler
+extern hcd_event_handler
+extern page_fault_handler
 
 global init_idt
 
@@ -111,6 +113,13 @@ init_idt:
     ; --------------------------------------
     ; ÉTAPE 2 : ENREGISTREMENT DES HANDLERS
     ; --------------------------------------
+    mov rdi, 0x0E
+    lea rsi, [rel page_fault_handler]
+    call set_idt_entry
+
+    mov rdi, 0x0D
+    lea rsi, [rel page_fault_handler]
+    call set_idt_entry
 
     mov rdi, 0x21    ; 0x20 (base du PIC) + 1 (IRQ1)
     lea rsi, [rel keyboard_handler]
@@ -120,9 +129,18 @@ init_idt:
     lea rsi, [rel timer_handler]
     call set_idt_entry
 
+    mov rdi, 0x22
+    lea rsi, [rel hcd_event_handler]
+    call set_idt_entry
     ; --------------------------------------
     ; ÉTAPE 3 : CHARGEMENT DANS LE CPU
     ; --------------------------------------
     lidt [rel idtr]
+
+    mov rbx, 0xFFFF8000FEE000F0
+
+    mov eax, 0x1FF
+    mov dword [rbx], eax
+
 
     ret
