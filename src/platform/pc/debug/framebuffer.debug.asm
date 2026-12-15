@@ -19,7 +19,7 @@ global console_write_rax_hex
 global console_enabled
 
 section .data
-console_enabled:        db 1
+console_enabled:        db 0
 
 section .bss
 alignb 4
