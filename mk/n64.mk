@@ -13,23 +13,29 @@ endif
 # Do not hand-roll your own make rules as they may break with libdragon updates.
 include $(N64_INST)/include/n64.mk
 
+assets_png = $(wildcard assets/images/ready/*.png)
 
-all: $(ROM_DIR)/$(ROMNAME).z64
+assets_conv = $(addprefix filesystem/,$(notdir $(assets_png:%.png=%.sprite)))
+
+MKSPRITE_FLAGS ?=
+
+all: $(ROMNAME).z64
 .PHONY: all
 
-$(ROM_DIR)/$(ROMNAME).z64: $(ROMNAME).z64
-	@mkdir -p $(ROM_DIR)
-	cp $< $@
-
-.INTERMEDIATE: $(ROMNAME).z64
+filesystem/%.sprite: assets/images/ready/%.png
+	@mkdir -p $(dir $@)
+	@echo "		[SPRITE] $@"
+	@$(N64_MKSPRITE) $(MKSPRITE_FLAGS) -o filesystem "$<"
 
 C_FILES		:= $(shell find src/engine src/game src/common src/platform/n64 src/boot/n64 -name '*.c')
-N64_CFLAGS	+= -Iinclude
+N64_CFLAGS	+= -Isrc
 OBJS		:= $(patsubst $(SOURCE_DIR)/%.c, $(BUILD_DIR)/%.o, $(C_FILES))
 
-
+$(BUILD_DIR)/$(ROMNAME).dfs: $(assets_conv)
 $(BUILD_DIR)/$(ROMNAME).elf: $(OBJS)
-$(ROMNAME): N64_ROM_TITLE = "Deltarune"
+
+$(ROMNAME).z64: N64_ROM_TITLE = "Deltarune"
+$(ROMNAME).z64: $(BUILD_DIR)/$(ROMNAME).dfs
 
 clean:
 	$(RM) -r $(BUILD_DIR) *.z64

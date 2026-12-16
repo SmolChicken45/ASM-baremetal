@@ -7,3 +7,5 @@ iso_root/main.elf
 outils/limine
 outils/linux/bin
 outils/linux/lib
+game.z64
+filesystem/

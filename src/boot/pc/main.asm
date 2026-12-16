@@ -35,10 +35,6 @@ _start:
     jz .halt
 
 
-
-
-
-
     ; lea rdi, [rel border_filename]
     ; call iso_load_file
     ; mov rdi, rax
