@@ -1,5 +1,7 @@
 #include "game.h"
 #include <libdragon.h>
+
+#include "player.h"
 #include "engine/input.h"
 #include "engine/room.h"
 
@@ -12,21 +14,19 @@
 #define ANIM_FRAME_MAX 4
 #define ANIM_ROWS 4
 
-typedef struct {
-    float x, y;
-    int time;
-} kris_data;
 
 static sprite_t *sprite;
-static kris_data kris = { .x = 100, .y = 100, .time = 0};
+static player_t kris = {
+    .x = 176,
+    .y = 150,
+    .direction = DIR_DOWN,
+    .anim_frame = 0,
+};
 
 
 void game_update(const input_t *in) {
 
-    kris.time++;
-    if (kris.time >= ANIM_FRAME_MAX*ANIM_FRAME_DELAY) {
-        kris.time = 0;
-    }
+    update_player_logic(&kris, &in->pads[0]);
 }
 
 void game_render(void) {
@@ -43,11 +43,10 @@ void game_render(void) {
 
     room_draw_bg();
 
-    int frame = kris.time/ANIM_FRAME_DELAY;
     int row = 0;
     rdpq_sprite_blit(sprite, kris.x, kris.y, &(rdpq_blitparms_t){
-        .s0 = frame * ANIM_FRAME_W,
-        .t0 = row * ANIM_FRAME_H,
+        .s0 = kris.anim_frame * ANIM_FRAME_W,
+        .t0 = kris.direction * ANIM_FRAME_H,
         .cx = ANIM_FRAME_W / 2,
         .cy = ANIM_FRAME_H,
         .width = ANIM_FRAME_W,
