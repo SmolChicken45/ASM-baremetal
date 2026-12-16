@@ -1,6 +1,7 @@
 #include "game.h"
 #include <libdragon.h>
 #include "engine/input.h"
+#include "engine/room.h"
 
 //Animation frame size defines
 #define ANIM_FRAME_W 21
@@ -29,6 +30,7 @@ void game_update(const input_t *in) {
 }
 
 void game_render(void) {
+
     if (sprite == NULL) {
         sprite = sprite_load("rom:/KRISWALK.sprite");
     }
@@ -38,6 +40,9 @@ void game_render(void) {
     // Set render mode to the standard render mode
     rdpq_set_mode_standard();
     rdpq_mode_alphacompare(1);
+
+    room_draw_bg();
+
     int frame = kris.time/ANIM_FRAME_DELAY;
     int row = 0;
     rdpq_sprite_blit(sprite, kris.x, kris.y, &(rdpq_blitparms_t){
