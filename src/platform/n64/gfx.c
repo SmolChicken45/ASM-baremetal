@@ -28,3 +28,8 @@ void gfx_unload(uint16_t id) {
         loaded[id] = NULL;
     }
 }
+
+void gfx_fill_rect(uint16_t x, uint16_t y, uint16_t w, uint16_t h, color_t color) {
+    rdpq_set_mode_fill(color);
+    rdpq_fill_rectangle(x, y, x + w, y + h);
+}

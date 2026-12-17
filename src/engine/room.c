@@ -27,3 +27,10 @@ void room_unload(void) {
 void room_draw_bg(void) {
     gfx_draw(current->bg.image_id, 0, 0);
 }
+
+rect_t prop_hitbox(const prop_t *p) {
+    rect_t r = sprite_info[p->sprite_id].hitbox;
+    r.x += p->x;
+    r.y += p->y;
+    return r;
+}

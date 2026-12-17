@@ -43,5 +43,11 @@ typedef struct {
 void room_load(const room_t *room);
 void room_unload(void);
 void room_draw_bg(void);
+const room_t *room_current(void);
+
+#define PROP_SOLID (1u << 0)
+#define PROP_BACK (1u << 1)
+
+rect_t prop_hitbox(const prop_t *p);
 
 #endif //ROOM_H
