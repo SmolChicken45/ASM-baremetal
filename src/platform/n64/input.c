@@ -1,8 +1,12 @@
 #include "input.h"
+#include "platform/platform.h"
 #include "engine/input.h"
 
 #include <joypad.h>
-#include "platform/platform.h"
+
+void platform_input_init(void) {
+    joypad_init();
+}
 
 void input_poll(input_t *in) {
     joypad_poll();

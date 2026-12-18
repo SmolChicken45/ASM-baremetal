@@ -1,8 +1,13 @@
 #ifndef PLATFORM_H
 #define PLATFORM_H
 #include "engine/input.h"
-#include "game/sprites.h"
 #include <libdragon.h>
+
+void platform_log_init(void);
+void platform_video_init(void);
+void platform_audio_init(void);
+void platform_storage_init(void);
+void platform_input_init(void);
 
 void platform_frame_begin(void);
 void platform_frame_end(void);

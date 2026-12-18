@@ -12,7 +12,6 @@ typedef struct {
 typedef struct {
     uint16_t sprite_id;
     uint16_t x, y;
-    uint16_t flags;
 } prop_t;
 
 typedef enum {
@@ -22,13 +21,9 @@ typedef enum {
 
 typedef struct {
     bg_type_t type;
-    union {
-        uint16_t image_id;
-        struct {
-            const uint16_t *tiles;
-            uint16_t width, height, tileset_id;
-        } map;
-    };
+    uint16_t image_id;
+    const uint16_t *tiles;
+    uint16_t cols, rows;
 } bg_t;
 
 typedef struct {
@@ -43,11 +38,10 @@ typedef struct {
 void room_load(const room_t *room);
 void room_unload(void);
 void room_draw_bg(void);
+void room_draw_backprops(void);
 const room_t *room_current(void);
 
-#define PROP_SOLID (1u << 0)
-#define PROP_BACK (1u << 1)
-
+uint16_t sprite_flags(const prop_t *p);
 rect_t prop_hitbox(const prop_t *p);
 
 #endif //ROOM_H

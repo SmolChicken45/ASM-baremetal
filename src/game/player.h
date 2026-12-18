@@ -2,6 +2,8 @@
 #define PLAYER_H
 #include <stdint.h>
 #include <stddef.h>
+
+#include "engine/room.h"
 #include "engine/input.h"
 
 typedef enum {
@@ -17,9 +19,15 @@ typedef struct {
     int32_t other[4];
     direction_t direction;
     int32_t anim_frame;
+    rect_t hitbox;
 } player_t;
 
-void update_player_logic(player_t *p, const pad_t *pad);
+void player_init(void);
+
+void update_player_logic(const pad_t *pad, const room_t *room);
+player_t *player_get(void);
+
+void draw_player(void);
 
 
 #endif // PLAYER_H

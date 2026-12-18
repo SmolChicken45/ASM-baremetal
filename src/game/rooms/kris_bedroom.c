@@ -1,5 +1,5 @@
+#include "game/rooms/rooms.h"
 #include "common/rect.h"
-#include "engine/room.h"
 #include "game/sprites.h"
 
 #define COUNT(a) (sizeof(a) / sizeof(a[0]))
@@ -14,15 +14,18 @@ static const rect_t kris_bedroom_walls[] = {
 
 static const bg_t kris_bedroom_bg = {
     .type = BG_IMAGE,
-    {.image_id = SPR_KRIS_ROOM, .map = { .width = 320, .height = 240}}
+    .image_id = SPR_KRIS_ROOM,
+    .tiles = NULL,
+    .cols = 0,
+    .rows = 0,
 };
 
 static const prop_t kris_bedroom_props[] = {
-    {.sprite_id = SPR_WINDOW_OPEN, .x = 147, .y = 42, .flags = PROP_BACK},
-    {.sprite_id = SPR_SHEETS_CLOSE, .x = 233, .y = 100, .flags = 0},
-    {.sprite_id = SPR_BLOOD, .x = 266, .y = 161, .flags = PROP_BACK},
-    {.sprite_id = SPR_CAGE, .x = 235, .y = 165, .flags = PROP_SOLID},
-    {.sprite_id = SPR_COMPUTER, .x = 45, .y = 173, .flags = PROP_SOLID},
+    {.sprite_id = SPR_WINDOW_OPEN,      .x = 147,   .y = 42},
+    {.sprite_id = SPR_SHEETS_CLOSE,     .x = 233,   .y = 100},
+    {.sprite_id = SPR_BLOOD,            .x = 266,   .y = 161},
+    {.sprite_id = SPR_CAGE,             .x = 235,   .y = 165},
+    {.sprite_id = SPR_COMPUTER,         .x = 45,    .y = 173},
 };
 
 static const trigger_t kris_bedroom_triggers[] = {
