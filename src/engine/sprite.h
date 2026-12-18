@@ -13,7 +13,7 @@ extern const sprite_def_t sprite_def[SPR_COUNT];
 
 void sprite_draw_screen(uint16_t sprite_id,int16_t x, int16_t y);
 void sprite_draw_world(uint16_t sprite_id,int16_t x, int16_t y);
-
+void sprite_sheet_draw_world(uint16_t sprite_id, int16_t x, int16_t y, rect_t src);
 
 #define SOLID (1u << 0)
 #define BACKGROUND (1u << 1)

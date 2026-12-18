@@ -1,5 +1,6 @@
 #ifndef PLATFORM_H
 #define PLATFORM_H
+#include "common/rect.h"
 #include "engine/input.h"
 #include <libdragon.h>
 
@@ -14,8 +15,9 @@ void platform_frame_end(void);
 
 void input_poll(input_t *in);
 
-void gfx_load(uint16_t id) ;
-void gfx_draw(uint16_t id, uint16_t x, uint16_t y);
+void gfx_load(uint16_t id);
+void gfx_draw(uint16_t id, int16_t x, int16_t y);
+void gfx_sprite_blit(uint16_t sprite_id, int16_t x, int16_t y, rect_t src);
 void gfx_unload(uint16_t id);
 void gfx_fill_rect(uint16_t x, uint16_t y, uint16_t w, uint16_t h, color_t color);
 

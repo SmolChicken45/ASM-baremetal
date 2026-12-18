@@ -1,6 +1,9 @@
 #include "player.h"
+
+#include "platform/platform.h"
 #include "engine/collision.h"
 #include "common/math.h"
+#include "engine/sprite.h"
 
 #define PLAYER_SPEED        2
 #define ANIM_TICKS          4
@@ -17,16 +20,16 @@
 static uint8_t anim_ticks = 0;
 
 static player_t kris;
-static sprite_t *sprite;
 
 void player_init() {
     kris.x = 176;
-    kris.y = 150;
+    kris.y = 120;
     kris.direction = DIR_DOWN;
     kris.anim_frame = 0;
     kris.hitbox = (rect_t){.x = 1, .y = 26, .width = 19, .height = 13};
+    kris.sprite_id = SPR_KRIS;
 
-    sprite = sprite_load("rom:/KRISWALK.sprite");
+    gfx_load(kris.sprite_id);
 }
 
 player_t *player_get(void) {
@@ -94,7 +97,6 @@ void update_player_logic(const pad_t *pad, const room_t *room) {
     kris.x += dx;
     kris.y += dy;
 
-    // Trigger
 
     // reset the animation timer if not moving
     if (dx == 0 && dy == 0) {
@@ -118,10 +120,17 @@ void update_player_logic(const pad_t *pad, const room_t *room) {
 
 
 void draw_player(void) {
-    rdpq_sprite_blit(sprite, kris.x, kris.y, &(rdpq_blitparms_t){
-    .s0 = kris.anim_frame * ANIM_FRAME_W,
-    .t0 = kris.direction * ANIM_FRAME_H,
-    .width = ANIM_FRAME_W,
-    .height = ANIM_FRAME_H,
-});
+    rect_t src = {
+        .x= kris.anim_frame * ANIM_FRAME_W,
+        .y= kris.direction * ANIM_FRAME_H,
+        .width = ANIM_FRAME_W, .height = ANIM_FRAME_H
+    };
+    sprite_sheet_draw_world(kris.sprite_id, kris.x, kris.y, src);
+}
+
+rect_t player_hitbox(void) {
+    rect_t hitbox = kris.hitbox;
+    hitbox.x += kris.x;
+    hitbox.y += kris.y;
+    return hitbox;
 }

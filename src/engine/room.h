@@ -3,10 +3,26 @@
 #include "stdint.h"
 #include "common/rect.h"
 
+
+typedef enum {
+    TRIGGER_NONE = 0,
+    TRIGGER_ROOM_TRANSITION,
+} trigger_type_t;
+
+typedef struct room_t room_t;
+
+typedef struct {
+    const room_t *target;
+    int16_t     spawn_x;
+    int16_t     spawn_y;
+} trigger_room_args_t;
+
 typedef struct {
     rect_t rect;
-    uint16_t type;
-    uint16_t arg;
+    trigger_type_t type;
+    union {
+        trigger_room_args_t room;
+    } args;
 } trigger_t;
 
 typedef struct {
@@ -26,14 +42,14 @@ typedef struct {
     uint16_t cols, rows;
 } bg_t;
 
-typedef struct {
+struct room_t {
     uint16_t width, height;
     const bg_t bg;
     const rect_t *walls;
     const prop_t *props;
     const trigger_t *triggers;
     uint16_t wall_count, prop_count, trigger_count;
-} room_t;
+};
 
 void room_load(const room_t *room);
 void room_unload(void);

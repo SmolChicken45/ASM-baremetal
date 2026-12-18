@@ -5,6 +5,7 @@
 static const room_t *current;
 
 void room_load(const room_t *room) {
+    if (current != NULL) room_unload();
     current = room;
     gfx_load(current->bg.image_id);
     for (int i = 0; i < current->prop_count; i++) {

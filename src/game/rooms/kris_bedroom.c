@@ -1,8 +1,7 @@
-#include "game/rooms/rooms.h"
+#include "rooms.h"
 #include "common/rect.h"
 #include "game/sprites.h"
 
-#define COUNT(a) (sizeof(a) / sizeof(a[0]))
 
 static const rect_t kris_bedroom_walls[] = {
     {.x = 0, .y = 0, .width = 320, .height = 100},
@@ -29,7 +28,11 @@ static const prop_t kris_bedroom_props[] = {
 };
 
 static const trigger_t kris_bedroom_triggers[] = {
-    {.rect.x = 0,.rect.y = 227,.rect.width = 320, .rect.height = 32, .type = 0, .arg = 0}
+    {
+        .rect = {.x = 0, .y = 227, .width = 320, .height = 32},
+        .type = TRIGGER_ROOM_TRANSITION,
+        .args.room =  {.target = &kris_hallway, .spawn_x = 293, .spawn_y = 109 }
+    }
 };
 
 const room_t kris_bedroom = {

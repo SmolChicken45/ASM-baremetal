@@ -18,3 +18,10 @@ void sprite_draw_world(uint16_t sprite_id,int16_t x, int16_t y) {
     y -= cam.y;
     sprite_draw_screen(sprite_id, x, y);
 }
+
+void sprite_sheet_draw_world(uint16_t sprite_id, int16_t x, int16_t y, rect_t src) {
+    cam_t cam = camera_get();
+    x -= cam.x;
+    y -= cam.y;
+    gfx_sprite_blit(sprite_id, x, y, src);
+}

@@ -7,19 +7,44 @@
 #include "engine/debug.h"
 #include "game/rooms/rooms.h"
 #include "engine/sprite.h"
+#include "engine/camera.h"
 
-
+static const trigger_room_args_t *pending_transition;
 
 void game_start(void) {
     player_init();
-    room_load(&kris_bedroom);
+    room_load(&kris_hallway);
+}
+
+static void trigger_fire(const trigger_t *t) {
+    switch (t->type) {
+        case TRIGGER_ROOM_TRANSITION:
+            pending_transition = &t->args.room;
+            break;
+        default: break;
+    }
 }
 
 void game_update(const input_t *in) {
 
     room_t room = *room_current();
+    player_t *player = player_get();
 
     update_player_logic(&in->pads[0], &room);
+
+    for (int i = 0; i < room.trigger_count; i++) {
+        const trigger_t *trigger = &room.triggers[i];
+        const rect_t player_hb =  player_hitbox();
+        if (rect_intersects(&trigger->rect, &player_hb)) trigger_fire(trigger);
+    }
+
+    camera_update(player, &room);
+    if (pending_transition) {
+        room_load(pending_transition->target);
+        player->x = pending_transition->spawn_x;
+        player->y = pending_transition->spawn_y;
+        pending_transition = NULL;
+    }
 }
 
 void game_render(void) {

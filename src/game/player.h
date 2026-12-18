@@ -15,6 +15,7 @@ typedef enum {
 } direction_t;
 
 typedef struct {
+    uint16_t sprite_id;
     int32_t x, y;
     int32_t other[4];
     direction_t direction;
@@ -28,6 +29,6 @@ void update_player_logic(const pad_t *pad, const room_t *room);
 player_t *player_get(void);
 
 void draw_player(void);
-
+rect_t player_hitbox(void);
 
 #endif // PLAYER_H
