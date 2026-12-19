@@ -4,7 +4,7 @@
 
 bool room_collision(const rect_t *hitbox, const room_t *room) {
     for (int i = 0; i < room->wall_count; i++) {
-        if (rect_intersects(&room->walls[i], hitbox)) {
+        if (rect_vs_poly(*hitbox, room->walls[i].v, room->walls[i].n)) {
             return true;
         }
     }

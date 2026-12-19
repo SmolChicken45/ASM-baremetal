@@ -5,6 +5,7 @@ typedef enum {
     SPR_KRIS,
     SPR_KRIS_ROOM,
     SPR_KRIS_HALLWAY,
+    SPR_KRIS_LIVING_ROOM,
     SPR_WINDOW_OPEN,
     SPR_WINDOW_CLOSE,
     SPR_CAGE,

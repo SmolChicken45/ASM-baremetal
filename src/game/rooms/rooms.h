@@ -6,5 +6,6 @@
 
 extern const room_t kris_bedroom;
 extern const room_t kris_hallway;
+extern const room_t kris_living_room;
 
 #endif // ROOMS_H

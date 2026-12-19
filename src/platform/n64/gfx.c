@@ -6,7 +6,7 @@
 static const char *const sprite_paths[SPR_COUNT] = {
     [SPR_KRIS]          = "rom:/KRISWALK.sprite",
     [SPR_WINDOW_OPEN]   = "rom:/window_open.sprite",
-    [SPR_WINDOW_CLOSE]  = "rom:/window_close.sprite",
+    [SPR_WINDOW_CLOSE]  = "rom:/window_closed.sprite",
     [SPR_CAGE]          = "rom:/soul_cage.sprite",
     [SPR_BLOOD]         = "rom:/blood.sprite",
     [SPR_SHEETS_OPEN]   = "rom:/bed_sheets_open.sprite",
@@ -14,6 +14,7 @@ static const char *const sprite_paths[SPR_COUNT] = {
     [SPR_COMPUTER]      = "rom:/kris_computer.sprite",
     [SPR_KRIS_ROOM]     = "rom:/kris_room.sprite",
     [SPR_KRIS_HALLWAY]  = "rom:/kris_hallway.sprite",
+    [SPR_KRIS_LIVING_ROOM]  = "rom:/kris_living_room.sprite",
 };
 static sprite_t *loaded[SPR_COUNT];
 
@@ -41,8 +42,11 @@ void gfx_unload(uint16_t id) {
     }
 }
 
-void gfx_fill_rect(uint16_t x, uint16_t y, uint16_t w, uint16_t h, color_t color) {
+void gfx_fill_rect(int16_t x, int16_t y, int16_t w, int16_t h, color_t color) {
     rdpq_set_mode_fill(color);
     rdpq_fill_rectangle(x, y, x + w, y + h);
 }
 
+void gfx_draw_line(int16_t x1, int16_t y1, int16_t x2, int16_t y2, color_t color) {
+    rdpq_set_mode_fill(color);
+}

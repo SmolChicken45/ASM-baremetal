@@ -3,12 +3,12 @@
 #include "game/sprites.h"
 
 
-static const rect_t kris_bedroom_walls[] = {
-    {.x = 0, .y = 0, .width = 320, .height = 100},
-    {.x = 0, .y = 0, .width = 39, .height = 240},
-    {.x = 280, .y = 0, .width = 40, .height = 240},
-    {.x = 0, .y = 200, .width = 144, .height = 40},
-    {.x = 185, .y = 200, .width = 135, .height = 40}
+static const wall_t kris_bedroom_walls[] = {
+    {.n = 4, .v[0] = {.x = 0, .y = 0},   .v[1] = {.x = 320, .y = 0},   .v[2] = {.x = 320, .y = 100}, .v[3] = {.x = 0, .y = 100}, },
+    {.n = 4, .v[0] = {.x = 0, .y = 0},   .v[1] = {.x = 39, .y = 0},    .v[2] = {.x = 39, .y = 240},  .v[3] = {.x = 0, .y = 240}, },
+    {.n = 4, .v[0] = {.x = 280, .y = 0}, .v[1] = {.x = 320, .y = 0},   .v[2] = {.x = 320, .y = 240}, .v[3] = {.x = 280, .y = 240}, },
+    {.n = 4, .v[0] = {.x = 0, .y = 200}, .v[1] = {.x = 144, .y = 200}, .v[2] = {.x = 144, .y = 240}, .v[3] = {.x = 0, .y = 240}, },
+    {.n = 4, .v[0] = {.x = 185, .y = 200}, .v[1] = {.x = 320, .y = 200}, .v[2] = {.x = 320, .y = 240}, .v[3] = {.x = 185, .y = 240}, },
 };
 
 static const bg_t kris_bedroom_bg = {

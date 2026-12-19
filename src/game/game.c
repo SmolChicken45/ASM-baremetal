@@ -13,7 +13,7 @@ static const trigger_room_args_t *pending_transition;
 
 void game_start(void) {
     player_init();
-    room_load(&kris_hallway);
+    room_load(&kris_living_room);
 }
 
 static void trigger_fire(const trigger_t *t) {
@@ -38,13 +38,15 @@ void game_update(const input_t *in) {
         if (rect_intersects(&trigger->rect, &player_hb)) trigger_fire(trigger);
     }
 
-    camera_update(player, &room);
     if (pending_transition) {
         room_load(pending_transition->target);
         player->x = pending_transition->spawn_x;
         player->y = pending_transition->spawn_y;
+
         pending_transition = NULL;
     }
+
+    camera_update(player, &room);
 }
 
 void game_render(void) {

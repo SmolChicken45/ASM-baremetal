@@ -4,6 +4,11 @@
 #include "common/rect.h"
 
 
+typedef struct {
+    uint8_t n;
+    vec2_t v[4];
+} wall_t;
+
 typedef enum {
     TRIGGER_NONE = 0,
     TRIGGER_ROOM_TRANSITION,
@@ -45,7 +50,7 @@ typedef struct {
 struct room_t {
     uint16_t width, height;
     const bg_t bg;
-    const rect_t *walls;
+    const wall_t *walls;
     const prop_t *props;
     const trigger_t *triggers;
     uint16_t wall_count, prop_count, trigger_count;
