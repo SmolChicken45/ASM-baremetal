@@ -1,0 +1,225 @@
+{
+  "main": {
+    "id": "97a56461bd40e87a",
+    "type": "split",
+    "children": [
+      {
+        "id": "8a7306a4ae21def9",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "1f1f2e2e619c339e",
+            "type": "leaf",
+            "state": {
+              "type": "canvas",
+              "state": {
+                "file": "Schema.canvas",
+                "viewState": {
+                  "x": 53.67317074231603,
+                  "y": -1100.1275082880536,
+                  "zoom": -2.666666666666666
+                }
+              },
+              "icon": "lucide-layout-dashboard",
+              "title": "Schema"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "4ee12bd5519c9b73",
+    "type": "split",
+    "children": [
+      {
+        "id": "701fe20a11482da4",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "a06c6cc1eb0e349e",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "ebd09c1e3abd34ae",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "77a6f180a08f7cb2",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "5c2986d3c3510f14",
+    "type": "split",
+    "children": [
+      {
+        "id": "58a10c5d6b67dca5",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "8ec02bdeda54b601",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Architecture.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks for Architecture"
+            }
+          },
+          {
+            "id": "20e17099d52373ee",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Architecture.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links from Architecture"
+            }
+          },
+          {
+            "id": "0a7e2428fd5fdf92",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "c51d1e751bf13f7d",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "9182a58d3cb8ce2c",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Architecture.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline of Architecture"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "1f1f2e2e619c339e",
+  "lastOpenFiles": [
+    "Schema.canvas",
+    "Common/Common Rectangle.md",
+    "Common/Common Inputs.md",
+    "Engine/Engine Start.md",
+    "Game/Game Start.md",
+    "Game/Game Rooms.md",
+    "Game/Game Player.md",
+    "Platform/Platform Video.md",
+    "Engine/Engine Debug.md",
+    "Engine/Engine Sprite.md",
+    "Engine/Engine Room.md",
+    "Boot/Boot.md",
+    "Platform/Platform Input.md",
+    "Engine/Engine Input.md",
+    "Common/Untitled.md",
+    "Game/Game Render.md",
+    "Game/Game Update.md",
+    "Engine/Engine Collision.md",
+    "Boot/Main PC.md",
+    "Platform/Platform Log.md",
+    "Platform/Platform Audio.md",
+    "Platform/Platform Storage.md",
+    "Engine/Engine Loop.md",
+    "Engine/Engine Assets.md",
+    "Boot/Main N64.md",
+    "Untitled 1.canvas",
+    "2026-12-16.md",
+    "Untitled.base",
+    "Platform",
+    "Common",
+    "Game",
+    "Engine",
+    "Boot"
+  ]
+}
